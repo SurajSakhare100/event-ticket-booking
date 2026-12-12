@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middleware/error.middleware";
 import { authRouter } from "./modules/auth/auth.routes";
+import { NotFoundError } from "./utils/errors";
 
 /**
  * Creates and configures the Express application without binding to a network port.
@@ -22,6 +23,10 @@ export function createApp() {
   });
 
   app.use("/api/auth", authRouter);
+
+  app.use((_req, _res, next) => {
+    next(new NotFoundError("Route not found"));
+  });
 
   app.use(errorHandler);
 

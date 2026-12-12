@@ -120,4 +120,12 @@ describe("Auth API - Integration Tests", () => {
       });
     });
   });
+
+  describe("Unknown routes", () => {
+    it("returns 404 JSON error for unknown endpoints", async () => {
+      const res = await request(app).get("/api/does-not-exist");
+      expect(res.status).toBe(404);
+      expect(res.body.error).toBe("Route not found");
+    });
+  });
 });
