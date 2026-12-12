@@ -21,10 +21,10 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
   return (
     <article className="flex flex-col justify-between rounded-2xl border border-[#E7E9EE] bg-white p-5 shadow-2xs transition-all hover:border-[#D5D9E2] hover:shadow-sm">
       <div className="space-y-3.5">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <Badge tone="violet">{event.category}</Badge>
-            <span className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#6B7280] tabular-nums">
+            <span className="whitespace-nowrap rounded-md bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#6B7280] tabular-nums">
               {event.eventCode}
             </span>
           </div>

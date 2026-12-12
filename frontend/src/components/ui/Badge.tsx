@@ -22,7 +22,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-medium capitalize ${toneClasses[tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-0.5 text-xs font-medium capitalize ${toneClasses[tone]} ${className}`}
     >
       {children}
     </span>

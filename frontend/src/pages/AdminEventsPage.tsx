@@ -170,22 +170,22 @@ export function AdminEventsPage() {
                         · {evt.venue}
                       </p>
                     </td>
-                    <td className="px-4 py-4">
+                    <td className="px-4 py-4 whitespace-nowrap">
                       <Badge tone="violet">{evt.category}</Badge>
                     </td>
-                    <td className="px-4 py-4 text-[#4B5563] tabular-nums">
+                    <td className="px-4 py-4 whitespace-nowrap text-[#4B5563] tabular-nums">
                       {formatDateTimeFull(evt.dateTime)}
                     </td>
-                    <td className="px-4 py-4 font-semibold text-[#111318] tabular-nums">
+                    <td className="px-4 py-4 whitespace-nowrap font-semibold text-[#111318] tabular-nums">
                       {formatCurrency(evt.ticketPrice)}
                     </td>
-                    <td className="px-4 py-4">
-                      <span className="rounded-md bg-[#111318] px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                    <td className="px-4 py-4 whitespace-nowrap">
+                      <span className="inline-block rounded-md bg-[#111318] px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
                         {evt.seatsAvailable}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right">
-                      <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                    <td className="px-5 py-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         <Button
                           type="button"
                           variant="secondary"

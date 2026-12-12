@@ -62,7 +62,7 @@ export function DatePicker({
           type="button"
           aria-label={ariaLabel}
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex items-center gap-2 text-left"
+          className="flex items-center gap-2 whitespace-nowrap text-left"
         >
           <CalendarDays className="h-3.5 w-3.5 text-[#7C4DFF]" />
           <span className={formatted ? "text-[#111318] font-medium" : "text-[#9CA3AF]"}>

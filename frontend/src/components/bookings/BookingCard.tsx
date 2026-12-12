@@ -38,8 +38,8 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
         !isConfirmed ? "opacity-85" : ""
       }`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={isConfirmed ? "emerald" : "rose"}>
               {booking.status.toLowerCase()}
@@ -70,7 +70,7 @@ export function BookingCard({ booking, onCancel }: BookingCardProps) {
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex shrink-0 flex-col items-end gap-2">
           <div className="text-right">
             <p className="text-xs text-[#6B7280] tabular-nums">
               <Ticket className="mr-1 inline h-3.5 w-3.5 text-[#7C4DFF]" />

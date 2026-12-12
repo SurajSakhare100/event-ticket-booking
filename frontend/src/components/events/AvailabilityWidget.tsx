@@ -50,7 +50,7 @@ export function AvailabilityWidget({
                   key={tab.label}
                   type="button"
                   onClick={() => onSelectCategory(tab.value)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                     active
                       ? "bg-[#111318] text-white"
                       : "text-[#6B7280] hover:text-[#111318]"
