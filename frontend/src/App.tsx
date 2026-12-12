@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/layout/AppShell";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { EventsDashboardPage } from "./pages/EventsDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 
@@ -24,15 +25,7 @@ export function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppShell />}>
-              <Route
-                path="/"
-                element={
-                  <PlaceholderPage
-                    title="Upcoming Events"
-                    subtitle="Dashboard module loading in next step."
-                  />
-                }
-              />
+              <Route path="/" element={<EventsDashboardPage />} />
               <Route
                 path="/bookings"
                 element={
