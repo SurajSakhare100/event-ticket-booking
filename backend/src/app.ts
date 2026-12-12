@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import { errorHandler } from "./middleware/error.middleware";
 import { authRouter } from "./modules/auth/auth.routes";
+import { bookingsRouter, eventBookingsRouter } from "./modules/bookings/bookings.routes";
 import { eventsRouter } from "./modules/events/events.routes";
 import { NotFoundError } from "./utils/errors";
 
@@ -25,6 +26,8 @@ export function createApp() {
 
   app.use("/api/auth", authRouter);
   app.use("/api/events", eventsRouter);
+  app.use("/api/events", eventBookingsRouter);
+  app.use("/api/bookings", bookingsRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError("Route not found"));
