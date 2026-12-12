@@ -146,7 +146,7 @@ export function EventCalendarBoard({
                   No events
                 </div>
               ) : (
-                <div className="space-y-1.5">
+                <div className="flex flex-1 flex-col gap-1.5">
                   {dayEvents.map((evt) => {
                     const soldOut = evt.seatsAvailable <= 0;
                     const started = isEventStarted(evt.dateTime);
@@ -161,16 +161,16 @@ export function EventCalendarBoard({
                         type="button"
                         disabled={disabled}
                         onClick={() => onSelectEvent(evt)}
-                        className={`w-full rounded-lg border border-[#E7E9EE] border-l-4 px-2 py-1.5 text-left transition-all ${colorClass} ${
+                        className={`flex w-full flex-1 flex-col justify-between rounded-lg border border-[#E7E9EE] border-l-4 px-2.5 py-2 text-left transition-all ${colorClass} ${
                           disabled
                             ? "cursor-not-allowed opacity-60"
                             : "hover:shadow-xs"
                         }`}
                       >
-                        <p className="truncate text-[11px] font-semibold">
+                        <p className="line-clamp-2 text-[11px] font-semibold leading-snug">
                           {evt.name}
                         </p>
-                        <p className="mt-0.5 truncate text-[10px] opacity-80 tabular-nums">
+                        <p className="mt-1 truncate text-[10px] opacity-80 tabular-nums">
                           {formatEventTime(evt.dateTime)} ·{" "}
                           {soldOut ? "Sold Out" : `${evt.seatsAvailable} left`}
                         </p>
