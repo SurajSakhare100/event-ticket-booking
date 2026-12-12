@@ -1,25 +1,41 @@
 import { Armchair, Pencil, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AddSeatsModal } from "../components/events/AddSeatsModal";
 import { EventFormModal } from "../components/events/EventFormModal";
 import { Alert } from "../components/ui/Alert";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../hooks/useToast";
 import { ApiError } from "../services/api";
 import { eventsService } from "../services/events.service";
 import type { EventItem } from "../types/event";
 import { formatCurrency, formatDateTimeFull } from "../utils/formatters";
 
 export function AdminEventsPage() {
+  const toast = useToast();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [seatsEvent, setSeatsEvent] = useState<EventItem | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const reloadEvents = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res = await eventsService.search({});
+      setEvents(res.events);
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Failed to load events."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,36 +65,43 @@ export function AdminEventsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const handleReload = () => void reloadEvents();
+    window.addEventListener("eventshift:reload", handleReload);
+    return () => window.removeEventListener("eventshift:reload", handleReload);
+  }, [reloadEvents]);
+
   const handleSaved = (saved: EventItem, isEdit: boolean) => {
     setError(null);
     if (isEdit) {
       setEvents((prev) => prev.map((e) => (e.id === saved.id ? saved : e)));
-      setSuccessMsg(`Updated event "${saved.name}".`);
+      toast.success("Event updated", `"${saved.name}" changes saved.`);
     } else {
       setEvents((prev) => [...prev, saved]);
-      setSuccessMsg(`Created new event "${saved.name}".`);
+      toast.success("Event created", `"${saved.name}" is now live.`);
     }
   };
 
   const handleSeatsAdded = (updated: EventItem) => {
     setEvents((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
-    setSuccessMsg(
-      `Updated seat inventory for "${updated.name}" (${updated.seatsAvailable} seats).`
+    toast.success(
+      "Seats added",
+      `"${updated.name}" now has ${updated.seatsAvailable} seats available.`
     );
   };
 
   const handleDelete = async (eventId: string) => {
     setError(null);
-    setSuccessMsg(null);
     try {
       await eventsService.remove(eventId);
       setEvents((prev) => prev.filter((e) => e.id !== eventId));
       setConfirmDeleteId(null);
-      setSuccessMsg("Event deleted successfully.");
+      toast.success("Event deleted", "Removed event from inventory.");
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Failed to delete event."
-      );
+      const msg =
+        err instanceof ApiError ? err.message : "Failed to delete event.";
+      setError(msg);
+      toast.error("Delete failed", msg);
     }
   };
 
@@ -108,7 +131,6 @@ export function AdminEventsPage() {
       </div>
 
       {error && <Alert tone="error" message={error} />}
-      {successMsg && <Alert tone="success" message={successMsg} />}
 
       <div className="overflow-hidden rounded-2xl border border-[#E7E9EE] bg-white shadow-2xs">
         <div className="overflow-x-auto">

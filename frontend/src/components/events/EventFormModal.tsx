@@ -5,8 +5,10 @@ import type { EventFormPayload, EventItem } from "../../types/event";
 import { toDateTimeLocalValue } from "../../utils/formatters";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
+import { DateTimePicker } from "../ui/DateTimePicker";
 import { Input } from "../ui/Input";
 import { Modal } from "../ui/Modal";
+import { Select } from "../ui/Select";
 
 interface EventFormModalProps {
   isOpen: boolean;
@@ -14,6 +16,14 @@ interface EventFormModalProps {
   onClose: () => void;
   onSaved: (event: EventItem, isEdit: boolean) => void;
 }
+
+const CATEGORY_OPTIONS = [
+  { label: "Concert", value: "concert" },
+  { label: "Conference", value: "conference" },
+  { label: "Sports", value: "sports" },
+  { label: "Theatre", value: "theatre" },
+  { label: "Other", value: "other" },
+];
 
 export function EventFormModal({
   isOpen,
@@ -41,6 +51,11 @@ export function EventFormModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!dateTime) {
+      setError("Please select an event date and time.");
+      return;
+    }
+
     setError(null);
     setIsSubmitting(true);
 
@@ -89,26 +104,13 @@ export function EventFormModal({
             onChange={(e) => setEventCode(e.target.value)}
           />
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="event-category"
-              className="block text-xs font-medium text-[#4B5563]"
-            >
-              Category
-            </label>
-            <select
-              id="event-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-xl border border-[#E7E9EE] bg-[#F8F9FB] px-3.5 py-2.5 text-sm text-[#111318] focus:border-[#7C4DFF] focus:bg-white focus:outline-none"
-            >
-              <option value="concert">Concert</option>
-              <option value="conference">Conference</option>
-              <option value="sports">Sports</option>
-              <option value="theatre">Theatre</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
+          <Select
+            id="event-category"
+            label="Category"
+            value={category}
+            onChange={setCategory}
+            options={CATEGORY_OPTIONS}
+          />
         </div>
 
         <Input
@@ -131,13 +133,11 @@ export function EventFormModal({
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="sm:col-span-3">
-            <Input
+            <DateTimePicker
               id="event-datetime"
               label="Date & Time"
-              type="datetime-local"
-              required
               value={dateTime}
-              onChange={(e) => setDateTime(e.target.value)}
+              onChange={setDateTime}
             />
           </div>
 

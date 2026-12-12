@@ -1,9 +1,10 @@
 import { CalendarDays, TicketX } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BookingCard } from "../components/bookings/BookingCard";
 import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
+import { useToast } from "../hooks/useToast";
 import { ApiError } from "../services/api";
 import { bookingsService } from "../services/bookings.service";
 import type { BookingItem, BookingStatus } from "../types/booking";
@@ -12,11 +13,26 @@ import { formatCurrency } from "../utils/formatters";
 type FilterStatus = "ALL" | BookingStatus;
 
 export function MyBookingsPage() {
+  const toast = useToast();
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("ALL");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  const reloadBookings = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res = await bookingsService.getMyBookings();
+      setBookings(res.bookings);
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Failed to load your bookings."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,19 +62,28 @@ export function MyBookingsPage() {
     };
   }, []);
 
+  useEffect(() => {
+    const handleReload = () => void reloadBookings();
+    window.addEventListener("eventshift:reload", handleReload);
+    return () => window.removeEventListener("eventshift:reload", handleReload);
+  }, [reloadBookings]);
+
   const handleCancelBooking = async (bookingId: string) => {
     setError(null);
-    setSuccessMsg(null);
     try {
       const res = await bookingsService.cancelBooking(bookingId);
       setBookings((prev) =>
         prev.map((item) => (item.id === bookingId ? res.booking : item))
       );
-      setSuccessMsg("Booking cancelled and seats returned to inventory.");
-    } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Failed to cancel booking."
+      toast.success(
+        "Booking cancelled",
+        "Your seats were returned to event availability."
       );
+    } catch (err) {
+      const msg =
+        err instanceof ApiError ? err.message : "Failed to cancel booking.";
+      setError(msg);
+      toast.error("Cancellation failed", msg);
     }
   };
 
@@ -73,7 +98,6 @@ export function MyBookingsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Top Summary Metrics */}
       <section className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-[#E7E9EE] bg-white p-5 shadow-2xs">
           <p className="text-xs font-medium text-[#6B7280]">Active Bookings</p>
@@ -96,9 +120,7 @@ export function MyBookingsPage() {
       </section>
 
       {error && <Alert tone="error" message={error} />}
-      {successMsg && <Alert tone="success" message={successMsg} />}
 
-      {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-[#7C4DFF]" />

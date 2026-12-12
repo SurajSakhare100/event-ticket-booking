@@ -5,10 +5,12 @@ import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 import { ApiError } from "../services/api";
 
 export function LoginPage() {
   const { login, isAuthenticated } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -27,6 +29,7 @@ export function LoginPage() {
 
     try {
       await login({ email, password });
+      toast.success("Signed in", "Welcome back to EventShift.");
       navigate("/");
     } catch (err) {
       setError(

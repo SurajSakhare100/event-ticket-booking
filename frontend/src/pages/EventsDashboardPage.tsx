@@ -1,17 +1,20 @@
 import { CalendarX2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { AvailabilityWidget } from "../components/events/AvailabilityWidget";
 import { BookTicketModal } from "../components/events/BookTicketModal";
+import { EventCalendarBoard } from "../components/events/EventCalendarBoard";
 import { EventCard } from "../components/events/EventCard";
 import { EventFilters } from "../components/events/EventFilters";
 import { Alert } from "../components/ui/Alert";
+import { useToast } from "../hooks/useToast";
 import { ApiError } from "../services/api";
 import { eventsService } from "../services/events.service";
 import type { EventItem, EventSearchFilters } from "../types/event";
 
 export function EventsDashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const toast = useToast();
   const queryKey = searchParams.toString();
   const [lastQueryKey, setLastQueryKey] = useState(queryKey);
 
@@ -32,7 +35,6 @@ export function EventsDashboardPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
 
   const loadEvents = useCallback(async (activeFilters: EventSearchFilters) => {
@@ -56,7 +58,6 @@ export function EventsDashboardPage() {
     }
   }, []);
 
-  // Fetch events when URL query params change (e.g., from Sidebar quick search or category shortcuts)
   useEffect(() => {
     let cancelled = false;
     const params = new URLSearchParams(queryKey);
@@ -99,6 +100,14 @@ export function EventsDashboardPage() {
     };
   }, [queryKey]);
 
+  useEffect(() => {
+    const handleReload = () => {
+      void loadEvents(filters);
+    };
+    window.addEventListener("eventshift:reload", handleReload);
+    return () => window.removeEventListener("eventshift:reload", handleReload);
+  }, [loadEvents, filters]);
+
   const handleCategoryTab = (category: string) => {
     const next = { ...filters, category };
     setFilters(next);
@@ -118,6 +127,7 @@ export function EventsDashboardPage() {
   };
 
   const handleBooked = (eventId: string, ticketsBooked: number) => {
+    const bookedEvt = events.find((e) => e.id === eventId);
     setEvents((prev) =>
       prev.map((evt) =>
         evt.id === eventId
@@ -125,30 +135,27 @@ export function EventsDashboardPage() {
           : evt
       )
     );
-    setSuccessMsg(
-      `Booked ${ticketsBooked} ticket${ticketsBooked > 1 ? "s" : ""} successfully!`
+    toast.success(
+      "Tickets booked!",
+      `Reserved ${ticketsBooked} ticket${ticketsBooked > 1 ? "s" : ""}${
+        bookedEvt ? ` for ${bookedEvt.name}` : ""
+      }.`
     );
   };
 
   return (
     <div className="space-y-6">
       {error && <Alert tone="error" message={error} />}
-      {successMsg && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">
-          <span>{successMsg}</span>
-          <Link
-            to="/bookings"
-            className="font-semibold underline hover:text-emerald-900"
-          >
-            View in My Bookings →
-          </Link>
-        </div>
-      )}
 
       <AvailabilityWidget
         events={events}
         selectedCategory={filters.category || ""}
         onSelectCategory={handleCategoryTab}
+      />
+
+      <EventCalendarBoard
+        events={events}
+        onSelectEvent={(evt) => setBookingEvent(evt)}
       />
 
       <EventFilters
@@ -194,10 +201,7 @@ export function EventsDashboardPage() {
               <EventCard
                 key={event.id}
                 event={event}
-                onBookClick={(evt) => {
-                  setSuccessMsg(null);
-                  setBookingEvent(evt);
-                }}
+                onBookClick={(evt) => setBookingEvent(evt)}
               />
             ))}
           </div>

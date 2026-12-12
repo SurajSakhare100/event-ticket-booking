@@ -5,10 +5,12 @@ import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 import { ApiError } from "../services/api";
 
 export function RegisterPage() {
   const { register, isAuthenticated } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
@@ -28,6 +30,7 @@ export function RegisterPage() {
 
     try {
       await register({ name, email, password });
+      toast.success("Account created", "Welcome to EventShift!");
       navigate("/");
     } catch (err) {
       setError(

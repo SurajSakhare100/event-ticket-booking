@@ -2,6 +2,9 @@ import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 import type { FormEvent } from "react";
 import type { EventSearchFilters } from "../../types/event";
 import { Button } from "../ui/Button";
+import { DatePicker } from "../ui/DatePicker";
+import { Input } from "../ui/Input";
+import { Select } from "../ui/Select";
 
 interface EventFiltersProps {
   filters: EventSearchFilters;
@@ -10,6 +13,15 @@ interface EventFiltersProps {
   onReset: () => void;
   isLoading: boolean;
 }
+
+const CATEGORY_OPTIONS = [
+  { label: "All Categories", value: "" },
+  { label: "Concert", value: "concert" },
+  { label: "Conference", value: "conference" },
+  { label: "Sports", value: "sports" },
+  { label: "Theatre", value: "theatre" },
+  { label: "Other", value: "other" },
+];
 
 export function EventFilters({
   filters,
@@ -58,76 +70,68 @@ export function EventFilters({
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
-          <input
+          <Search className="pointer-events-none absolute top-1/2 left-3 z-10 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+          <Input
             type="text"
             placeholder="Event name..."
             value={filters.name || ""}
             onChange={(e) => updateField("name", e.target.value)}
-            className="w-full rounded-xl border border-[#E7E9EE] bg-[#F8F9FB] py-2 pr-3 pl-9 text-xs text-[#111318] placeholder:text-[#9CA3AF] focus:border-[#7C4DFF] focus:bg-white focus:outline-none"
+            className="py-2 pl-9 text-xs"
           />
         </div>
 
-        <input
+        <Input
           type="text"
           placeholder="Venue..."
           value={filters.venue || ""}
           onChange={(e) => updateField("venue", e.target.value)}
-          className="w-full rounded-xl border border-[#E7E9EE] bg-[#F8F9FB] px-3 py-2 text-xs text-[#111318] placeholder:text-[#9CA3AF] focus:border-[#7C4DFF] focus:bg-white focus:outline-none"
+          className="py-2 text-xs"
         />
 
-        <select
-          aria-label="Category"
+        <Select
+          size="sm"
           value={filters.category || ""}
-          onChange={(e) => updateField("category", e.target.value)}
-          className="w-full rounded-xl border border-[#E7E9EE] bg-[#F8F9FB] px-3 py-2 text-xs text-[#111318] focus:border-[#7C4DFF] focus:bg-white focus:outline-none"
-        >
-          <option value="">All Categories</option>
-          <option value="concert">Concert</option>
-          <option value="conference">Conference</option>
-          <option value="sports">Sports</option>
-          <option value="theatre">Theatre</option>
-          <option value="other">Other</option>
-        </select>
+          onChange={(val) => updateField("category", val)}
+          options={CATEGORY_OPTIONS}
+          placeholder="All Categories"
+        />
 
-        <input
+        <Input
           type="number"
           min="0"
           step="1"
           placeholder="Min price (₹)"
           value={filters.minPrice || ""}
           onChange={(e) => updateField("minPrice", e.target.value)}
-          className="w-full rounded-xl border border-[#E7E9EE] bg-[#F8F9FB] px-3 py-2 text-xs text-[#111318] placeholder:text-[#9CA3AF] focus:border-[#7C4DFF] focus:bg-white focus:outline-none"
+          className="py-2 text-xs"
         />
 
-        <input
+        <Input
           type="number"
           min="0"
           step="1"
           placeholder="Max price (₹)"
           value={filters.maxPrice || ""}
           onChange={(e) => updateField("maxPrice", e.target.value)}
-          className="w-full rounded-xl border border-[#E7E9EE] bg-[#F8F9FB] px-3 py-2 text-xs text-[#111318] placeholder:text-[#9CA3AF] focus:border-[#7C4DFF] focus:bg-white focus:outline-none"
+          className="py-2 text-xs"
         />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F3F5] pt-3">
         <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B7280]">
           <span>Date range:</span>
-          <input
-            type="date"
-            aria-label="Start date"
+          <DatePicker
+            ariaLabel="Start date"
+            placeholder="Start date"
             value={filters.startDate || ""}
-            onChange={(e) => updateField("startDate", e.target.value)}
-            className="rounded-lg border border-[#E7E9EE] bg-[#F8F9FB] px-2.5 py-1.5 text-xs text-[#111318] focus:border-[#7C4DFF] focus:bg-white focus:outline-none"
+            onChange={(val) => updateField("startDate", val)}
           />
           <span>to</span>
-          <input
-            type="date"
-            aria-label="End date"
+          <DatePicker
+            ariaLabel="End date"
+            placeholder="End date"
             value={filters.endDate || ""}
-            onChange={(e) => updateField("endDate", e.target.value)}
-            className="rounded-lg border border-[#E7E9EE] bg-[#F8F9FB] px-2.5 py-1.5 text-xs text-[#111318] focus:border-[#7C4DFF] focus:bg-white focus:outline-none"
+            onChange={(val) => updateField("endDate", val)}
           />
         </div>
 

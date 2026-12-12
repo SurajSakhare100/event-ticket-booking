@@ -1,6 +1,6 @@
 import { Menu, Sun } from "lucide-react";
-import { Outlet } from "react-router-dom";
 import { useState } from "react";
+import { Outlet } from "react-router-dom";
 import { formatTodayBanner } from "../../utils/formatters";
 import { Sidebar } from "./Sidebar";
 
@@ -8,11 +8,11 @@ export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[#F5F6F8] text-[#111318]">
+    <div className="flex h-screen overflow-hidden bg-[#F5F6F8] text-[#111318]">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-[#E7E9EE]/80 bg-[#F5F6F8]/90 px-4 py-4 backdrop-blur-xs sm:px-6 lg:px-8">
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex shrink-0 items-center justify-between border-b border-[#E7E9EE]/80 bg-[#F5F6F8]/95 px-4 py-4 backdrop-blur-xs sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -31,7 +31,7 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>
